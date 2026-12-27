@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: ticketrouter-monitoring
@@ -18,6 +20,9 @@ jobs:
     name: Evidently Data Drift Monitoring
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TICKETROUTER_API_URL: ${{ vars.TICKETROUTER_API_URL || 'http://127.0.0.1:8000/api/tickets' }}
+      EVIDENTLY_DO_NOT_TRACK: "1"
 
     steps:
       - name: Checkout repository
@@ -35,9 +40,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-monitor.txt
 
+      - name: Start a reproducible demo when no hosted API is configured
+        if: vars.TICKETROUTER_API_URL == ''
+        env:
+          TICKETROUTER_DEMO: "1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          pip install -r requirements-serve.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          curl -fLsS --retry 3 -o model.zip 'https://github.com/RVABHINAV123/TicketRouter_EL_Abhinav-05J0-/releases/download/model-v1.0.0/ticketrouter-model-v1.zip'
+          echo "e8a19b7936f695aad6ca455677561ce527b4e2041ce3dabfc34b06aaa7078632  model.zip" | sha256sum -c -
+          unzip -q model.zip -d models
+          python -m uvicorn app.main:app --port 8000 >/tmp/api.log 2>&1 &
+          curl --retry 15 --retry-connrefused --retry-delay 3 -fsS http://127.0.0.1:8000/health || { cat /tmp/api.log; exit 1; }
+
       - name: Run Evidently monitoring
         run: |
           python -m src.monitor
+          python scripts/publish_monitor.py
 
       - name: Add monitoring summary
         if: always()
@@ -87,11 +107,19 @@ jobs:
               f.write("\n".join(lines) + "\n")
           PY
 
-      - name: Upload Evidently reports
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Package public monitoring results
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: ticketrouter-evidently-${{ github.run_number }}
-          path: reports/
-          if-no-files-found: warn
-          retention-days: 30
+          path: reports/public
+          retention-days: 1
+
+  publish:
+    name: Publish the monitoring report
+    needs: data-drift-monitoring
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

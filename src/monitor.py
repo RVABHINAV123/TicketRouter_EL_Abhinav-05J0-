@@ -11,7 +11,7 @@ from evidently.presets import DataDriftPreset
 
 API_URL = os.getenv(
     "TICKETROUTER_API_URL",
-    "https://ticketrouter-api.onrender.com/api/tickets"
+    "http://127.0.0.1:8000/api/tickets"
 )
 
 REFERENCE_PATH = "reference_monitoring.csv"
@@ -42,7 +42,7 @@ def build_monitoring_features(
 
 
 def fetch_production_tickets():
-    response = requests.get(API_URL, timeout=60)
+    response = requests.get(API_URL, timeout=150)
     response.raise_for_status()
 
     tickets = response.json().get("tickets", [])
@@ -132,7 +132,7 @@ def run_monitoring():
     json_path = f"{REPORT_DIR}/monitoring_status_{timestamp}.json"
     html_path = f"{REPORT_DIR}/drift_report_{timestamp}.html"
 
-    with open(json_path, "w") as f:
+    with open(json_path, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2)
 
     snapshot.save_html(html_path)

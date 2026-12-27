@@ -12,12 +12,21 @@ from app.predictor import TicketPredictor
 
 
 CONFIDENCE_THRESHOLD = 0.60
+PUBLIC_DEMO = os.getenv("TICKETROUTER_DEMO") == "1"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     app.state.predictor = TicketPredictor()
+    if PUBLIC_DEMO:
+        from app.demo import sample_tickets
+
+        with get_connection() as connection:
+            empty = connection.execute("SELECT 1 FROM tickets LIMIT 1").fetchone() is None
+        if empty:
+            for payload in sample_tickets():
+                create_ticket(TicketCreate(**payload))
     yield
 
 
@@ -46,7 +55,7 @@ app.add_middleware(
 
 class TicketCreate(BaseModel):
     subject: str = Field(min_length=3, max_length=200)
-    description: str = Field(min_length=5)
+    description: str = Field(min_length=5, max_length=5000)
     customer_name: str = Field(min_length=2, max_length=100)
     customer_email: str = Field(min_length=5, max_length=200)
     priority: str = "Medium"
@@ -65,6 +74,12 @@ def health():
 def create_ticket(ticket: TicketCreate):
     if ticket.priority not in ["Low", "Medium", "High", "Urgent"]:
         raise HTTPException(status_code=400, detail="Invalid priority")
+
+    if PUBLIC_DEMO:
+        ticket = ticket.model_copy(update={
+            "customer_name": "Demo Student",
+            "customer_email": "student@example.com",
+        })
 
     predictor = app.state.predictor
 

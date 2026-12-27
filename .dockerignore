@@ -1,0 +1,8 @@
+**
+!requirements-serve.txt
+!app/
+!app/*.py
+!src/
+!src/*.py
+**/__pycache__/
+**/*.pyc

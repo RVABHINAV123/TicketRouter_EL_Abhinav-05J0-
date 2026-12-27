@@ -3,10 +3,14 @@ import { useState } from "react";
 import { Send, CheckCircle2, Sparkles, AlertCircle } from "lucide-react";
 import { createTicket } from "../services/api";
 
+const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === "1";
+const contact = publicDemo
+  ? { customer_name: "Demo Student", customer_email: "student@example.com" }
+  : { customer_name: "", customer_email: "" };
+
 export default function SubmitTicket() {
   const [form, setForm] = useState({
-    customer_name: "",
-    customer_email: "",
+    ...contact,
     subject: "",
     description: "",
     priority: "Medium",
@@ -30,8 +34,7 @@ export default function SubmitTicket() {
       const ticket = await createTicket(form);
       setResult(ticket);
       setForm({
-        customer_name: "",
-        customer_email: "",
+        ...contact,
         subject: "",
         description: "",
         priority: "Medium",
@@ -53,7 +56,9 @@ export default function SubmitTicket() {
         <div>
           <span className="eyebrow">CUSTOMER SUPPORT</span>
           <h2>How can we help you?</h2>
-          <p>Describe your issue. Our AI engine will identify the right support team.</p>
+          <p>{publicDemo
+            ? "Public demo. Use fictional examples only. Everyone can see submitted tickets."
+            : "Describe your issue. Our AI engine will identify the right support team."}</p>
         </div>
         <div className="submit-ai-indicator">
           <Sparkles size={18} />
@@ -99,6 +104,7 @@ export default function SubmitTicket() {
                 required
                 minLength={2}
                 maxLength={100}
+                readOnly={publicDemo}
                 value={form.customer_name}
                 onChange={(e) => update("customer_name", e.target.value)}
                 placeholder="Enter your full name"
@@ -109,6 +115,7 @@ export default function SubmitTicket() {
               <input
                 required
                 type="email"
+                readOnly={publicDemo}
                 maxLength={200}
                 value={form.customer_email}
                 onChange={(e) => update("customer_email", e.target.value)}
@@ -138,6 +145,7 @@ export default function SubmitTicket() {
               required
               minLength={5}
               rows={6}
+              maxLength={5000}
               value={form.description}
               onChange={(e) => update("description", e.target.value)}
               placeholder="Explain what happened and how we can help..."

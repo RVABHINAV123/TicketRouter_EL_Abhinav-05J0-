@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: ticketrouter-api-rvabh-05j0
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: TICKETROUTER_DEMO
+        value: "1"
+      - key: TICKETROUTER_CORS_ORIGINS
+        value: https://ticketrouter-rvabh-05j0.onrender.com
+  - type: web
+    name: ticketrouter-rvabh-05j0
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: off
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: ticketrouter-api-rvabh-05j0
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_PUBLIC_DEMO
+        value: "1"
+      - key: NODE_VERSION
+        value: "22"
