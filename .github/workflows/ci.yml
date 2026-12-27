@@ -136,6 +136,9 @@ jobs:
         run: |
           docker run -d --name ticketrouter -e TICKETROUTER_DEMO=1 -p 127.0.0.1:8000:8000 "$IMAGE"
           trap 'docker logs ticketrouter' EXIT
-          curl --retry 15 --retry-connrefused --retry-delay 3 -fsS http://127.0.0.1:8000/health | jq -e '.model_loaded == true'
+          # A published Docker port can reset connections while PyTorch initializes.
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 3 --max-time 10 \
+            -o /tmp/health.json http://127.0.0.1:8000/health
+          jq -e '.status == "healthy" and .model_loaded == true' /tmp/health.json
           curl -fsS http://127.0.0.1:8000/api/tickets | jq -e '.count > 0 and .tickets[0].model_version != "unknown"'
 

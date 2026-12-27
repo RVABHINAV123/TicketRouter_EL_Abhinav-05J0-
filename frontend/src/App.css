@@ -25,6 +25,21 @@ button {
   cursor: pointer;
 }
 
+.monitor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #2852ba;
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 620px) {
+  .monitor-link { font-size: 12px; max-width: 104px; }
+  .monitor-link svg { display: none; }
+}
+
 .app-layout {
   display: flex;
   min-height: 100vh;

@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Ticket,
   Users,
-  UserRound,
   Settings,
   ChartNoAxesCombined,
   Inbox,
@@ -23,7 +22,15 @@ import SubmitTicket from "./pages/SubmitTicket";
 
 import "./App.css";
 
-const navigation = {
+const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === "1";
+const navigation = publicDemo ? {
+  Manager: [
+    { label: "Overview", icon: LayoutDashboard },
+    { label: "All Tickets", icon: Ticket },
+  ],
+  Agent: [{ label: "All Tickets", icon: Ticket }],
+  Customer: [{ label: "Submit Ticket", icon: PlusCircle }],
+} : {
   Manager: [
     { label: "Overview", icon: LayoutDashboard },
     { label: "All Tickets", icon: Ticket },
@@ -47,6 +54,9 @@ function App() {
   const [role, setRole] = useState("Manager");
   const [activePage, setActivePage] = useState("Overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [today] = useState(() => new Date().toLocaleDateString("en-IN", {
+    day: "numeric", month: "short", year: "numeric",
+  }));
 
   const handleRoleChange = (event) => {
     const nextRole = event.target.value;
@@ -128,7 +138,7 @@ function App() {
           <div className="profile">
             <div className="avatar">SR</div>
             <div className="profile-info">
-              <strong>Support Manager</strong>
+              <strong>{publicDemo ? "Public demo" : "Support Manager"}</strong>
               <span>{role} Account</span>
             </div>
             <ChevronDown size={17} />
@@ -160,6 +170,11 @@ function App() {
           </div>
 
           <div className="topbar-actions">
+            {publicDemo ? (
+              <a className="monitor-link" href="https://rvabhinav123.github.io/TicketRouter_EL_Abhinav-05J0-/" target="_blank" rel="noreferrer">
+                <ChartNoAxesCombined size={18} /> Model monitoring
+              </a>
+            ) : (<>
             <div className="search-box">
               <Search size={17} />
               <input placeholder="Search tickets..." />
@@ -170,6 +185,7 @@ function App() {
               <Bell size={19} />
               <span />
             </button>
+            </>)}
 
             <div className="topbar-avatar">SR</div>
           </div>
@@ -179,20 +195,16 @@ function App() {
           <div className="welcome-section">
             <div>
               <span className="eyebrow">TICKETROUTER WORKSPACE</span>
-              <h2>Welcome back, Support Manager</h2>
-              <p>
+              <h2>{publicDemo ? "TicketRouter demo" : "Welcome back, Support Manager"}</h2>
+              {publicDemo ? <p>Switch to Customer to submit a fictional ticket. All demo tickets are public.</p> : <p>
                 Monitor support operations, ticket routing and team activity
                 from one place.
-              </p>
+              </p>}
             </div>
 
             <div className="date-display">
               <span>Today</span>
-              <strong>{new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}</strong>
+              <strong>{today}</strong>
             </div>
           </div>
 
