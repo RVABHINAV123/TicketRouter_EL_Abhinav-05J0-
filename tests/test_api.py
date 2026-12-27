@@ -11,10 +11,7 @@ def client(tmp_path, monkeypatch):
     db_path = tmp_path / "test_ticketrouter.db"
     monkeypatch.setenv("TICKETROUTER_DB", str(db_path))
 
-    from app.database import init_db
-    init_db()
-
-    # Mock the ML predictor
+    # The lifespan initializes SQLite and constructs the predictor on startup.
     class MockPredictor:
         def predict(self, text):
             return {
@@ -28,9 +25,9 @@ def client(tmp_path, monkeypatch):
                 "inference_latency_ms": 5.0,
             }
 
+    # Mock the constructor so CI can start the app without DVC model files.
+    monkeypatch.setattr("app.main.TicketPredictor", MockPredictor)
     with TestClient(app) as test_client:
-        # Override the real predictor after FastAPI lifespan startup
-        app.state.predictor = MockPredictor()
         yield test_client
 
 
