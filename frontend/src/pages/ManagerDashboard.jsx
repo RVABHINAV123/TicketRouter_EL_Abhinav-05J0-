@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ApiWait from "../ApiWait";
 import {
   Ticket,
   Clock3,
@@ -90,26 +91,22 @@ export default function ManagerDashboard() {
           <p>Monitor ticket volumes, routing and support team activity.</p>
         </div>
 
-        <button className="refresh-button" onClick={loadDashboard}>
+        <button className="refresh-button" onClick={loadDashboard} disabled={loading}>
           <RefreshCw size={15} />
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="dashboard-error">
+        <div className="dashboard-error" role="alert">
           <AlertTriangle size={18} />
           <span>{error}</span>
           <button onClick={loadDashboard}>Retry</button>
         </div>
       )}
 
-      {loading && !summary ? (
-        <div className="dashboard-loading">
-          <RefreshCw size={20} className="spin" />
-          Loading live dashboard data...
-        </div>
-      ) : (
+      {loading && <ApiWait>Loading live dashboard data...</ApiWait>}
+      {summary && (
         <>
           <div className="metrics-grid">
             <MetricCard
@@ -284,7 +281,9 @@ export default function ManagerDashboard() {
 
           <div className="dashboard-footer">
             <span>
-              <span className="live-dot" /> Connected to TicketRouter API
+              {error || loading
+                ? "Showing the last loaded data"
+                : <><span className="live-dot" /> Connected to TicketRouter API</>}
             </span>
             <span>
               Average resolution time:{" "}

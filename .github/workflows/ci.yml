@@ -70,6 +70,9 @@ jobs:
       - name: Lint frontend
         run: npm run lint
 
+      - name: Test API connection recovery
+        run: node --test
+
       - name: Build frontend
         run: npm run build
 

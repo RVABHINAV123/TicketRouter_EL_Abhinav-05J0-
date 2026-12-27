@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Send, CheckCircle2, Sparkles, AlertCircle } from "lucide-react";
 import { createTicket } from "../services/api";
+import ApiWait from "../ApiWait";
 
 const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === "1";
 const contact = publicDemo
@@ -88,7 +89,7 @@ export default function SubmitTicket() {
       )}
 
       {error && (
-        <div className="submit-ticket-error">
+        <div className="submit-ticket-error" role="alert">
           <AlertCircle size={18} />
           {typeof error === "string" ? error : JSON.stringify(error)}
         </div>
@@ -166,6 +167,7 @@ export default function SubmitTicket() {
           </label>
         </div>
 
+        {loading && <ApiWait>Submitting your ticket...</ApiWait>}
         <div className="submit-form-footer">
           <span>* Required fields</span>
           <button type="submit" disabled={loading}>

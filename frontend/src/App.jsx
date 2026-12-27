@@ -129,10 +129,9 @@ function App() {
               <Sparkles size={18} />
             </div>
             <div>
-              <strong>AI Engine Active</strong>
-              <span>Model serving enabled</span>
+              <strong>AI ticket routing</strong>
+              <span>Support queue prediction</span>
             </div>
-            <span className="status-dot" />
           </div>
 
           <div className="profile">

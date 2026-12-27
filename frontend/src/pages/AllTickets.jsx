@@ -5,6 +5,7 @@ import {
   Ticket, User, Mail, CalendarDays
 } from "lucide-react";
 import { getTickets } from "../services/api";
+import ApiWait from "../ApiWait";
 
 const STATUSES = ["Open", "In Progress", "Pending", "Resolved", "Closed"];
 const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
@@ -76,13 +77,13 @@ export default function AllTickets() {
         </button>
       </div>
 
-      <div className="ticket-list-summary">
+      {!loading && !error && <div className="ticket-list-summary">
         <div>
           <Ticket size={19} />
           <span><strong>{tickets.length}</strong> total tickets loaded</span>
         </div>
         <span>{filtered.length} matching tickets</span>
-      </div>
+      </div>}
 
       <section className="content-card all-tickets-card">
         <div className="ticket-filters">
@@ -112,17 +113,14 @@ export default function AllTickets() {
         </div>
 
         {error && (
-          <div className="dashboard-error">
+          <div className="dashboard-error" role="alert">
             <AlertCircle size={18} /> {error}
             <button onClick={loadTickets}>Retry</button>
           </div>
         )}
 
-        {loading ? (
-          <div className="dashboard-loading">
-            <RefreshCw size={20} className="spin" /> Loading tickets...
-          </div>
-        ) : (
+        {loading && <ApiWait>Loading tickets...</ApiWait>}
+        {!loading && !error && (
           <div className="table-scroll">
             <table className="ticket-table all-tickets-table">
               <thead>
@@ -178,7 +176,7 @@ export default function AllTickets() {
           </div>
         )}
 
-        {selected && (
+        {selected && !loading && !error && (
           <div className="ticket-detail-panel">
             <div className="card-heading">
               <div>
